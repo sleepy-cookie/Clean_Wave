@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanWave Water Monitoring Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #06b6d4;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 2rem;
+    
+            /* Layout */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            /* Solid fallback base */
+            background-color: #0f172a;
+
+            /* Layered lighting, animated gradient, and flowing waves */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.2) 0%, transparent 50%),
+                linear-gradient(-45deg, #0f172a, #1e293b, #086882, #155e75);
+                
+    
+            /* Smooth multi-layer sizing and slow horizontal wave drift */
+            background-size: auto, auto, 400% 400%;
+            animation: waveGradient 15s ease infinite;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 140px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2880 900'%3E%3Ccircle cx='150' cy='750' r='35' fill='%2310b981' fill-opacity='0.12'/%3E%3Ccircle cx='320' cy='600' r='55' fill='%23059669' fill-opacity='0.1'/%3E%3Ccircle cx='550' cy='820' r='25' fill='%2334d399' fill-opacity='0.15'/%3E%3Ccircle cx='780' cy='680' r='65' fill='%23047857' fill-opacity='0.08'/%3E%3Ccircle cx='950' cy='780' r='45' fill='%2310b981' fill-opacity='0.1'/%3E%3Ccircle cx='1200' cy='620' r='30' fill='%2334d399' fill-opacity='0.14'/%3E%3Ccircle cx='1350' cy='850' r='50' fill='%23059669' fill-opacity='0.12'/%3E%3Ccircle cx='240' cy='450' r='40' fill='%23047857' fill-opacity='0.09'/%3E%3Ccircle cx='650' cy='400' r='60' fill='%2310b981' fill-opacity='0.1'/%3E%3Ccircle cx='1080' cy='480' r='35' fill='%2334d399' fill-opacity='0.15'/%3E%3Ccircle cx='1590' cy='750' r='35' fill='%2310b981' fill-opacity='0.12'/%3E%3Ccircle cx='1760' cy='600' r='55' fill='%23059669' fill-opacity='0.1'/%3E%3Ccircle cx='1990' cy='820' r='25' fill='%2334d399' fill-opacity='0.15'/%3E%3Ccircle cx='2220' cy='680' r='65' fill='%23047857' fill-opacity='0.08'/%3E%3Ccircle cx='2390' cy='780' r='45' fill='%2310b981' fill-opacity='0.1'/%3E%3Ccircle cx='2640' cy='620' r='30' fill='%2334d399' fill-opacity='0.14'/%3E%3C/svg%3E");
+            background-size: 2880px 140px;
+            background-position: left bottom;
+            animation: waveSlide 15s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* New animation that scrolls the wave SVG smoothly across the screen */
+        @keyframes waveSlide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            width: 100%;
+            max-width: 1000px;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin: 1rem 0 0.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.75); /* Semi-transparent glass effect */
+            backdrop-filter: blur(12px);         /* Blurs the background waves behind cards */
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08); /* Soft subtle border highlight */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px); /* Lifts up slightly when you hover over it */
+            border-color: rgba(56, 189, 248, 0.4); /* Glows blue on hover */
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .card-header {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .card-footer {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .status-banner {
+            width: 100%;
+            max-width: 1000px;
+            padding: 1.2rem;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-pill {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .status-low { background-color: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+        .status-medium { background-color: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+        .status-high { background-color: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+
+        .btn-toggle {
+            width: 100%;
+            padding: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background-color: var(--accent-red);
+            color: white;
+            transition: background-color 0.2s;
+        }
+
+        .btn-toggle-green {
+            background-color: var(--accent-green);
+        }
+
+        /* Side Navigation Panel */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            right: 0;
+            background-color: #1e293b;
+            overflow-x: hidden;
+            transition: 0.3s;
+            padding-top: 60px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            border-left: 1px solid #334155;
+        }
+
+        .sidebar .closebtn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .sidebar-content {
+            padding: 0 20px;
+        }
+
+        .history-card {
+            background-color: #0f172a;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #334155;
+        }
+
+        .btn-overview {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            color: var(--text-primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-overview:hover {
+            border-color: var(--accent-blue);
+        }
+        /* Custom grid container for Active Hardware section */
+        .hardware-grid 
+        {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 6-column base grid */
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-sm, .card-lg 
+        {
+            grid-column: span 1;
+        }
+
+            /* Responsive adjustment for screens smaller than 768px */
+        @media (max-width: 768px) 
+        {
+            .hardware-grid 
+            {
+                grid-template-columns: 1fr; /* Stack vertically on small screens */
+            }
+            .card-sm, .card-lg 
+            {
+                grid-column: span 1;
+            }
+        }
+
+        @keyframes waveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Styling for suggestion text in the ARI box */
+        .ari-suggestion {
+            margin-top: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.12); /* Emerald green translucent base */
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #34d399; /* Bright emerald text */
+            display: inline-block;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Optional variation for moderate risk alerts */
+        .ari-suggestion.moderate {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.25);
+            color: #fbbf24;
+        }
+
+        /* Optional variation for high risk / critical alerts */
+        .ari-suggestion.high {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="text-align: left;">
+            <h1 style="font-size: 3 rem; margin: 0; color: var(--text-primary);">CleanWave Dashboard</h1>
+            <p style="margin: 0; color: var(--text-secondary);">Real-Time Water Tank Monitor</p>
+        </div>
+        <button class="btn-overview" onclick="openNav()"> Daily Overview</button>
+    </header>
+    <!-- Sensor Failure Warning Banner (Hidden by default) -->
+        <div id="sensor-error-banner" style="display: none; background-color: #ef4444; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: center; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+    ⚠️ <span id="error-text">Sensor Failure Detected! Check Hardware Connections.</span>
+    </div>
+
+    <!-- Sensor Cards -->
+<div class="section-title">In-Tank Sensors</div>
+<div class="dashboard-grid">
+    <!-- Temperature Sensor Card -->
+    <div class="card">
+        <div class="card-header">Temperature</div>
+        <div class="card-value" id="temp-val">-- °C</div>
+        <div class="card-footer">DS18B20 Sensor</div>
+    </div>
+
+    <!-- Turbidity Sensor Card -->
+    <div class="card">
+        <div class="card-header">Turbidity</div>
+        <div class="card-value" id="turb-val">-- NTU</div>
+        <div class="card-footer">Optical Clarity Sensor</div>
+    </div>
+
+    <!-- Light Intensity Sensor Card -->
+    <div class="card">
+        <div class="card-header">Light Level</div>
+        <div class="card-value" id="light-val">-- %</div>
+        <div class="card-footer">Ambient LDR Sensor</div>
+    </div>
+</div>
+
+<!-- Active Hardware Section -->
+<div class="section-title" style="margin-top: 2rem;">Active Hardware</div>
+<div class="hardware-grid">
+
+    <!-- LED Status Card (Small) -->
+    <div class="card card-sm">
+        <div class="card-header">Status LED</div>
+        <div class="card-value" id="led-status" style="color: var(--text-secondary);">OFF</div>
+        <div class="card-footer">Low-Medium Risk Indication</div>
+    </div>
+
+    <!-- Buzzer Status Card (Small) -->
+    <div class="card card-sm">
+        <div class="card-header">Audio Buzzer</div>
+        <div class="card-value" id="buzzer-status" style="color: var(--text-secondary);">OFF</div>
+        <div class="card-footer">Medium-High Risk Indication</div>
+    </div>
+
+
+    <!-- Circulation Motor Control Card (Large) -->
+    <!-- Circulation Motor Control Card (Stretched) -->
+    <div class="card card-lg" style="grid-column: span 2;">
+    <div class="card-header">Water Circulation Motor</div>
+    <div style="margin: 1.2rem 0;">
+        <button id="motor-btn" class="btn-toggle" style="padding: 0.9rem; font-size: 1.1rem; width: 100%;" onclick="toggleMotor()">
+            Motor: OFF
+        </button>
+    </div>
+    <div class="card-footer" id="motor-footer">User Controlled - Automated Activation</div>
+</div>
+
+</div>
+
+<!-- Algae Risk Banner -->
+<div class="status-banner" style="margin-top: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+    
+    <!-- Left: Title and Subtitle -->
+    <div>
+        <strong style="font-size: 1.1rem;">Algae Growth Risk Index (ARI)</strong>
+        <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.2rem;">
+            Dynamic environmental calculation
+        </div>
+    </div>
+
+    <!-- Center: Dynamic Suggestion Pill -->
+    <div id="ari-suggestion-text" class="ari-suggestion low" style="margin-top: 0;">
+        ✅ System parameters normal
+    </div>
+
+    <!-- Right: Risk Status Pill -->
+    <div id="risk-pill" class="status-pill status-low">Low Risk</div>
+</div>
+
+<!-- Sliding Side Panel for Daily Overview -->
+<div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+    <div class="sidebar-content">
+        <h2 style="color: var(--accent-blue); margin-top: 0;">CSV Logged History</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Daily average summary log</p>
+        
+        <!-- Container for dynamic injection -->
+        <div id="history-list">
+            <!-- JavaScript will populate history cards here -->
+        </div>
+    </div>
+</div>
+
+    <script>
+        let currentAtomizerState = false;
+        let currentMotorState = false;
+
+        function openNav() {
+            document.getElementById("mySidebar").style.width = "350px";
+        }
+
+        function closeNav() {
+            document.getElementById("mySidebar").style.width = "0";
+        }
+
+        // --- Atomizer Handlers ---
+        async function toggleAtomizer() {
+            currentAtomizerState = !currentAtomizerState;
+            try {
+                const response = await fetch('/api/atomizer/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active: currentAtomizerState })
+                });
+                const data = await response.json();
+                updateAtomizerUI(data.atomizer_active);
+            } catch (error) {
+                console.error('Error toggling atomizer:', error);
+                currentAtomizerState = !currentAtomizerState;
+            }
+        }
+
+        function updateAtomizerUI(isActive) {
+            const btn = document.getElementById('atomizer-btn');
+            currentAtomizerState = isActive;
+            if (isActive) {
+                btn.innerText = "Atomizer: ON";
+                btn.style.backgroundColor = "#22c55e";
+            } else {
+                btn.innerText = "Atomizer: OFF";
+                btn.style.backgroundColor = "#ef4444";
+            }
+        }
+
+        // --- Motor Handlers ---
+        async function toggleMotor() {
+            currentMotorState = !currentMotorState;
+            try {
+                const response = await fetch('/api/motor/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active: currentMotorState })
+                });
+                const data = await response.json();
+                updateMotorUI(data.motor_active);
+            } catch (error) {
+                console.error('Error toggling motor:', error);
+                currentMotorState = !currentMotorState;
+            }
+        }
+
+        function updateMotorUI(isActive) {
+            const btn = document.getElementById('motor-btn');
+            currentMotorState = isActive;
+            if (isActive) {
+                btn.innerText = "Motor: RUNNING";
+                btn.style.backgroundColor = "#22c55e"; // Cyan color for water flow
+            } else {
+                btn.innerText = "Motor: OFF";
+                btn.style.backgroundColor = "#ef4444";
+            }
+        }
+
+        // --- Global Telemetry Polling ---
+        async function fetchSensorData() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+
+                const banner = document.getElementById('sensor-error-banner');
+                const errorText = document.getElementById('error-text');
+                const tempEl = document.getElementById('temp-val');
+                const turbEl = document.getElementById('turb-val');
+                const lightEl = document.getElementById('light-val');
+
+                // Check if backend flagged a sensor error
+                if (data.sensor_error) {
+                    if (banner) banner.style.display = "block";
+                    if (errorText) errorText.innerText = `⚠️ ${data.error_message || "Sensor Failure Detected!"}`;
+
+                    if (tempEl) { tempEl.innerText = "ERROR"; tempEl.style.color = "#ef4444"; }
+                    if (turbEl) { turbEl.innerText = "ERROR"; turbEl.style.color = "#ef4444"; }
+                    if (lightEl) { lightEl.innerText = "ERROR"; lightEl.style.color = "#ef4444"; }
+                } else {
+                    if (banner) banner.style.display = "none";
+
+                    const tempBuffer = data.temperature || [];
+                    const turbBuffer = data.turbidity || [];
+                    const lightBuffer = data.light || [];
+
+                    const latestTemp = tempBuffer[tempBuffer.length - 1];
+                    const latestTurb = turbBuffer[turbBuffer.length - 1];
+                    const latestLight = lightBuffer[lightBuffer.length - 1];
+
+                    if (latestTemp && tempEl) {
+                        tempEl.innerText = `${latestTemp.value} °C`;
+                        tempEl.style.color = "var(--text-primary)";
+                    }
+                    if (latestTurb && turbEl) {
+                        turbEl.innerText = `${latestTurb.value} NTU`;
+                        turbEl.style.color = "var(--text-primary)";
+                    }
+                    if (latestLight && lightEl) {
+                        lightEl.innerText = `${latestLight.value}%`;
+                        lightEl.style.color = "var(--text-primary)";
+                    }
+                }
+
+                // Update Actuator Status Displays
+                if (data.actuators) {
+                    const ledEl = document.getElementById('led-status');
+                    const buzzerEl = document.getElementById('buzzer-status');
+
+                    ledEl.innerText = data.actuators.led ? "ON" : "OFF";
+                    ledEl.style.color = data.actuators.led ? "#f97316" : "#94a3b8";
+
+                    buzzerEl.innerText = data.actuators.buzzer ? "ACTIVE" : "OFF";
+                    buzzerEl.style.color = data.actuators.buzzer ? "#ef4444" : "#94a3b8";
+
+                    
+                    updateMotorUI(data.actuators.motor);
+                }
+
+                if (data.ari && data.ari.level) {
+                   updateAlgaeRisk(data.ari.level);
+                }
+
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+            }
+        }
+
+       function updateAlgaeRisk(level) {
+            const riskPill = document.getElementById('risk-pill');
+            const riskSuggestion = document.getElementById('ari-suggestion-text'); // Matches your HTML ID
+            if (!riskPill) return;
+
+            riskPill.innerText = level;
+
+            let suggestionText = "";
+            let riskClass = "";
+
+            if (level === "High Risk") {
+                riskPill.className = "status-pill status-high";
+                suggestionText = "Recommended Action: Keep Motor ON ";
+                riskClass = "ari-suggestion high";
+            } else if (level === "Moderate Risk") {
+                riskPill.className = "status-pill status-medium";
+                suggestionText = "Recommended Action: Switch on Motor Periodically";
+                riskClass = "ari-suggestion moderate";
+            } else {
+                riskPill.className = "status-pill status-low";
+                suggestionText = "System parameters normal, no action needed";
+                riskClass = "ari-suggestion low";
+            }
+
+            // Render suggestion text and update pill classes dynamically
+            if (riskSuggestion) {
+                riskSuggestion.innerText = suggestionText;
+                riskSuggestion.className = riskClass;
+            }
+        }
+        function renderDailyHistory(historyData) {
+            const historyList = document.getElementById('history-list');
+            if (!historyList) return;
+
+            //historyList.innerHTML = ""; // Clear existing static cards
+
+            historyData.forEach((day, index) => {
+            const isToday = index === 0;
+            const cardClass = isToday ? "history-card today" : "history-card";
+            const titleColor = isToday ? "var(--accent-blue)" : "var(--text-secondary)";
+
+            const cardHTML =`
+                <div class="${cardClass}" style="background-color: #0f172a; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid #334155;">
+                    <strong style="color: ${titleColor};">${day.label}</strong>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.4rem;">
+                            Avg Temp: ${day.temp} °C<br>
+                            Avg Turbidity: ${day.turbidity} NTU<br>
+                            Avg Light: ${day.light}%
+                        </div>
+                </div>
+            `;
+            historyList.innerHTML += cardHTML;
+            });
+        }
+        setInterval(fetchSensorData, 2000);
+        fetchSensorData();
+    </script>
+</body>
+</html>

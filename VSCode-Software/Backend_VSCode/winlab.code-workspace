@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "../../winlab"
+		},
+		{
+			"name": "CleanWave",
+			"path": "../../../Documents/PlatformIO/Projects/CleanWave"
+		}
+	],
+	"settings": {}
+}
