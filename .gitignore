@@ -1,0 +1,14 @@
+# Private credentials
+secrets.h
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated sensor logs
+cleanwave_logs.csv
