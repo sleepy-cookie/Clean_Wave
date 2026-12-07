@@ -3,9 +3,9 @@ from actuators.base_actuator_template import BaseActuator
 class MockMotor(BaseActuator):
     """Child driver inheriting from BaseActuator for Water Circulation Motor."""
 
-    def __init__(self, pin: int = 12):
+    def __init__(self, pin: int = 18):
         super().__init__(name="Motor Pump", pin=pin)
-        self.mode = "Manual"  # Manual vs Auto
+        self.mode = "Auto" 
 
     def set_mode(self, mode: str):
         """Sets control mode: 'Manual' or 'Auto'."""
@@ -20,3 +20,10 @@ class MockMotor(BaseActuator):
                 self.turn_on()
             else:
                 self.turn_off()
+
+    def manual_override(self, active: bool):
+        self.set_mode("Manual")
+        if active:
+            self.turn_on()
+        else:
+            self.turn_off()

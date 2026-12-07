@@ -36,158 +36,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
+# -----------------------------------------------------------------------------
 # 1. LINKED LIST IMPLEMENTATION
 # -----------------------------------------------------------------------------
-class Node:
-    """Represents an individual data point in the linked list."""
-    def __init__(self, value: dict):
-        self.value = value
-        self.next = None
-
-
-class TelemetryLinkedList:
-    """Fixed-capacity Singly Linked List for O(1) buffer management."""
-    def __init__(self, max_size: int = 10):
-        self.head = None
-        self.tail = None
-        self.size = 0
-        self.max_size = max_size
-
-    def append(self, value: dict):
-        new_node = Node(value)
-        if not self.head:
-            self.head = new_node
-            self.tail = new_node
-        else:
-            self.tail.next = new_node
-            self.tail = new_node
-        self.size +=1
-
-        # O(1) Eviction of oldest node when capacity is reached
-        if self.size > self.max_size:
-            self.head = self.head.next
-            self.size -= 1
-
-    def to_list(self) -> list:
-        """Traverses the linked list to format data for FastAPI JSON responses."""
-        result = []
-        current = self.head
-        while current:
-            result.append(current.value)
-            current = current.next
-        return result
-
+from backend.structures.linked_list import SensorLinkedList
 
 # In-Memory Rolling Buffers using Custom Linked Lists
 telemetry_buffers = {
-    "temperature": TelemetryLinkedList(max_size=10),
-    "turbidity": TelemetryLinkedList(max_size=10),
-    "light": TelemetryLinkedList(max_size=10),
+    "temperature": SensorLinkedList(max_capacity=10),
+    "turbidity": SensorLinkedList(max_capacity=10),
+    "light": SensorLinkedList(max_capacity=10),
 }
-
 
 # -----------------------------------------------------------------------------
 # 2. INHERITANCE (Base Class -> Child Actuator Drivers)
 # -----------------------------------------------------------------------------
-from actuators.base_actuator_template import BaseActuator
-class BaseActuator:
-    """Parent base class providing physical pin state and core control methods."""
-    def __init__(self, name: str, gpio_pin: int):
-        self.name = name
-        self.gpio_pin = gpio_pin
-        self.is_active = False
-
-    def turn_on(self):
-        self.is_active = True
-
-    def turn_off(self):
-        self.is_active = False
-
-
-class MockLED(BaseActuator):
-    """Child class inheriting from BaseActuator for Warning LED array."""
-    def __init__(self):
-        super().__init__(name="Warning LEDs", gpio_pin=14)
-
-    def evaluate_ari(self, ari_level: str):
-        self.is_active = str(ari_level).strip().lower() in ["moderate risk", "high risk"]
-
-
-class MockBuzzer(BaseActuator):
-    """Child class inheriting from BaseActuator for Audio Buzzer."""
-    def __init__(self):
-        super().__init__(name="Audio Buzzer", gpio_pin=26)
-
-    def evaluate_ari(self, ari_level: str):
-        # STRICTLY triggers on High Risk ONLY
-        self.is_active = (str(ari_level).strip().lower() == "high risk")
-
-class MockPiezoAtomizer(BaseActuator):
-    """Child driver inheriting from BaseActuator for Piezoelectric Atomizer."""
-
-    def __init__(self, pin: int = 27):
-        super().__init__(name="Piezo Atomizer",gpio_pin=pin)
-        self.mode = "Auto"  # Standardized to 'Auto' vs 'Manual'
-
-    def set_mode(self, mode: str):
-        """Sets control mode: 'Auto' or 'Manual'."""
-        if mode in ["Auto", "Manual"]:
-            self.mode = mode
-
-    def evaluate_ari(self, ari_score: float, ari_level: str):
-        """Automated logic: triggers when ARI indicates Moderate or High Risk."""
-        if self.mode == "Auto":
-            should_be_active = str(ari_level).strip().lower() in ["moderate risk", "high risk"]
-            if should_be_active:
-                self.turn_on()
-            else:
-                self.turn_off()
-
-    def manual_override(self, active: bool):
-        """User manual override: switches to Manual mode and forces actuator state."""
-        self.set_mode("Manual")
-        if active:
-            self.turn_on()
-        else:
-            self.turn_off()
-
-
-class MockMotor(BaseActuator):
-    """Child driver inheriting from BaseActuator for Water Circulation Motor."""
-
-    def __init__(self, pin: int = 18):  # Set default pin to ESP32 GPIO 18
-        super().__init__(name="Motor Pump", gpio_pin=pin)
-        self.mode = "Auto"  # 'Auto' vs 'Manual'
-
-    def set_mode(self, mode: str):
-        """Sets control mode: 'Auto' or 'Manual'."""
-        if mode in ["Auto", "Manual"]:
-            self.mode = mode
-
-    def evaluate_ari(self, ari_score: float, ari_level: str):
-        """
-        Task 1: Switches ON automatically during Moderate/High Risk when in Auto mode.
-        When in Manual mode, preserves user's explicit ON/OFF toggle.
-        """
-        if self.mode == "Auto":
-            is_risk = str(ari_level).strip().lower() in ["high risk", "moderate risk"]
-            if is_risk:
-                self.turn_on()
-            else:
-                self.turn_off()
-
-    def manual_override(self, active: bool):
-        """
-        Task 2: User can switch ON and OFF whenever they want.
-        Switches mode to 'Manual' to respect user intent.
-        """
-        self.set_mode("Manual")
-        if active:
-            self.turn_on()
-        else:
-            self.turn_off()
-   
+from backend.actuators.mock_led import MockLED
+from backend.actuators.mock_buzzer import MockBuzzer
+from backend.actuators.mock_piezo import MockPiezoAtomizer
+from backend.actuators.mock_motor import MockMotor  
 
 
 # Global Driver Singletons

@@ -11,5 +11,6 @@ class MockLED(BaseActuator):
         """Optional helper to set alert color state."""
         self.color = color
     def evaluate_ari(self, ari_level: str):
-       # Convert to lowercase to ignore spacing or title-case mismatches
-       self.is_active = ari_level in ["Moderate Risk", "High Risk"]
+       self.is_active = str(ari_level).strip().lower() in [
+    "moderate risk", "high risk"
+]

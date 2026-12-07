@@ -1,5 +1,5 @@
 import random
-from sensors.base_sensor_template import BaseSensor
+from backend.sensors.base_sensor_template import BaseSensor
 
 class MockLightSensor(BaseSensor):
     """
