@@ -36,9 +36,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# -----------------------------------------------------------------------------
+
 # 1. LINKED LIST IMPLEMENTATION
-# -----------------------------------------------------------------------------
+
 from backend.structures.linked_list import SensorLinkedList
 
 # In-Memory Rolling Buffers using Custom Linked Lists
@@ -48,9 +48,9 @@ telemetry_buffers = {
     "light": SensorLinkedList(max_capacity=10),
 }
 
-# -----------------------------------------------------------------------------
+
 # 2. INHERITANCE (Base Class -> Child Actuator Drivers)
-# -----------------------------------------------------------------------------
+
 from backend.actuators.mock_led import MockLED
 from backend.actuators.mock_buzzer import MockBuzzer
 from backend.actuators.mock_piezo import MockPiezoAtomizer
@@ -64,9 +64,9 @@ atomizer = MockPiezoAtomizer()
 motor = MockMotor()
 
 
-# -----------------------------------------------------------------------------
+
 # 3. RECURSION (Recursive Risk Trend Prediction)
-# -----------------------------------------------------------------------------
+
 def predict_future_ari_recursive(current_score: float, decay_rate: float, minutes_ahead: int) -> float:
     """Recursively projects expected ARI score over discrete future time intervals."""
     if minutes_ahead <= 0:
@@ -84,9 +84,9 @@ latest_esp32_data = {
 }
 
 
-# -----------------------------------------------------------------------------
+
 # 4. CLASSES & PYDANTIC DATA MODELS
-# -----------------------------------------------------------------------------
+
 class ESP32Telemetry(BaseModel):
     temperature: float
     light: float
@@ -134,9 +134,8 @@ def calculate_ari(temp: float, light: float, turb: float) -> dict:
     return {"score": score, "level": level}
 
 
-# -----------------------------------------------------------------------------
 # ROUTE HANDLERS
-# -----------------------------------------------------------------------------
+
 @app.get("/")
 def serve_dashboard():
     """Serves the main index.html web dashboard."""
