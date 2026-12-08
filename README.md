@@ -21,7 +21,7 @@ CleanWave is an ESP32-based IoT system designed to monitor environmental conditi
 - `ArduinoIDE-Hardware/` – ESP32 firmware.
 - `VSCode-Software/` – Backend, dashboard and testing modules.
 
-### Getting Started
+###Setup For CleanWave
 
 **1. Install dependencies**
 ```bash
