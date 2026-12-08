@@ -31,7 +31,7 @@ pip install -r requirements.txt
 
 **2. Configure Wi-Fi**
 
-Create `secrets.h` from `secrets.example.h` and enter your Wi-Fi credentials.
+Create `secrets.h` and enter Wi-Fi credentials.
 
 **3. Start the backend**
 ```bash
@@ -43,7 +43,7 @@ python -m uvicorn backend.final_server:app --host 0.0.0.0 --port 8000 --reload
 Visit `http://localhost:8000`.
 
 ### Testing
-Run the sensor pipeline:
+Run the sensor pipeline
 
 ```bash
 python test_pipeline.py
